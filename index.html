@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ACESCO — Misión IA · Agenda — COLMEN IA</title>
+<link rel="stylesheet" href="_plantilla/colors_and_type.css">
+<link rel="stylesheet" href="_plantilla/class-system.css">
+<script src="_plantilla/deck-stage.js"></script>
+<style>
+  :root {
+    --green: #12f280;
+    --dark-green: #09562c;
+    --blue: #0f3bfe;
+    --near-black: #151716;
+    --white: #ffffff;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  section { width:1920px; height:1080px; overflow:hidden; position:relative; }
+  .bg { position:absolute; inset:0; background-size:cover; background-position:center; }
+
+  /* fondos reutilizados */
+  .bg-hero   { background-image:url("assets/portada-hero.png"); }
+  .bg-light  { background-image:url("assets/abstracto-claro.png"); }
+
+  /* logo + wordmark */
+  .logo-stamp { position:absolute; top:48px; right:60px; height:52px; z-index:10; }
+  .wordmark { position:absolute; bottom:40px; left:80px; font-family:"Anta",sans-serif; font-size:20px; letter-spacing:0.1em; color:var(--near-black); opacity:0.35; z-index:10; }
+  .wordmark.on-dark { color:#fff; opacity:0.45; }
+
+  /* headers de bloque */
+  .block-head { display:flex; flex-direction:column; }
+  .time-pill {
+    display:inline-flex; align-self:flex-start; align-items:center; gap:10px;
+    background:rgba(9,86,44,0.08); border:1.5px solid rgba(9,86,44,0.2);
+    border-radius:9999px; padding:8px 20px; margin-left:14px;
+    font-family:"Poppins",sans-serif; font-weight:600; font-size:22px; color:var(--dark-green);
+  }
+  .time-pill svg { width:20px; height:20px; stroke:var(--dark-green); fill:none; stroke-width:2; }
+  .h-title { font-family:"Anta",sans-serif; font-size:74px; line-height:1.02; color:var(--near-black); letter-spacing:0.01em; }
+  .h-title .g { color:var(--dark-green); }
+  .lead { font-family:"Poppins",sans-serif; font-size:32px; line-height:1.55; color:rgba(21,23,22,0.72); }
+  .lead strong { color:var(--near-black); font-weight:700; }
+
+  /* chips */
+  .chip-row { display:flex; flex-wrap:wrap; gap:14px; }
+  .chip { background:rgba(9,86,44,0.09); border:1.5px solid rgba(9,86,44,0.24); border-radius:40px; padding:11px 26px; font-family:"Poppins",sans-serif; font-size:24px; color:var(--dark-green); font-weight:500; }
+  .chip.blue { background:rgba(15,59,254,0.07); border-color:rgba(15,59,254,0.22); color:var(--blue); }
+
+  /* ═══ SLIDE 1 · PORTADA ═══ */
+  #s1 .scrim { position:absolute; inset:0; background:linear-gradient(90deg, rgba(6,10,8,0) 30%, rgba(6,10,8,0.55) 62%, rgba(6,10,8,0.85) 100%); }
+  #s1 .cover-text { position:absolute; right:110px; top:50%; transform:translateY(-50%); width:1000px; text-align:right; z-index:5; }
+  #s1 .eyebrow { font-family:"Tilt Neon",sans-serif; font-size:32px; color:var(--green); letter-spacing:0.05em; margin-bottom:22px; }
+  #s1 h1 { font-family:"Anta",sans-serif; font-size:172px; line-height:0.92; letter-spacing:0.02em; color:#fff; }
+  #s1 h1 .g { color:var(--green); }
+  #s1 .line { width:130px; height:5px; background:var(--green); margin:34px 0 34px auto; border-radius:3px; }
+  #s1 .hook { font-family:"Tilt Neon",sans-serif; font-size:46px; color:rgba(255,255,255,0.92); line-height:1.25; }
+  #s1 .who { font-family:"Poppins",sans-serif; font-weight:300; font-size:28px; color:rgba(255,255,255,0.6); letter-spacing:0.04em; margin-top:26px; }
+
+  /* ═══ SLIDE 2 · RECORRIDO (cronograma) ═══ */
+  #s2 .layout { position:absolute; inset:0; padding:80px 110px 90px; display:flex; flex-direction:column; }
+  #s2 .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:30px; margin-top:44px; flex:1; }
+  .rc { position:relative; overflow:hidden; background:#fff; border:1.5px solid rgba(9,86,44,0.12); border-radius:20px; padding:34px 34px 30px; box-shadow:0 10px 34px rgba(9,40,24,0.07); display:flex; flex-direction:column; }
+  .rc-bar { position:absolute; top:0; left:0; right:0; height:5px; background:linear-gradient(135deg,#0f3bfe,#12f280); }
+  .rc-top { display:flex; align-items:baseline; justify-content:space-between; }
+  .rc-num { font-family:"Anta",sans-serif; font-size:58px; color:var(--blue); line-height:1; }
+  .rc-time { font-family:"Poppins",sans-serif; font-weight:600; font-size:22px; color:rgba(21,23,22,0.5); }
+  .rc-title { font-family:"Poppins",sans-serif; font-weight:700; font-size:30px; color:var(--near-black); margin-top:16px; line-height:1.22; }
+  .rc-desc { font-family:"Poppins",sans-serif; font-size:22px; color:rgba(21,23,22,0.56); line-height:1.42; margin-top:12px; flex:1; }
+  .rc-foot { font-family:"Poppins",sans-serif; font-weight:700; font-size:16px; letter-spacing:0.12em; text-transform:uppercase; color:var(--dark-green); margin-top:20px; padding-top:15px; border-top:1px solid rgba(9,86,44,0.12); }
+  /* variante ejercicio (destacada, oscura) */
+  .rc.ex { background:var(--near-black); border-color:rgba(18,242,128,0.3); box-shadow:0 12px 40px rgba(9,86,44,0.28); }
+  .rc.ex .rc-bar { background:linear-gradient(135deg,#12f280,#0e7a40); }
+  .rc.ex .rc-num { color:var(--green); }
+  .rc.ex .rc-time { color:rgba(255,255,255,0.55); }
+  .rc.ex .rc-title { color:#fff; }
+  .rc.ex .rc-desc { color:rgba(255,255,255,0.62); }
+  .rc.ex .rc-foot { color:var(--green); border-top-color:rgba(18,242,128,0.25); }
+  .rc-badge { position:absolute; top:26px; right:30px; background:rgba(18,242,128,0.16); border:1.5px solid var(--green); border-radius:40px; padding:6px 16px; font-family:"Poppins",sans-serif; font-weight:700; font-size:16px; letter-spacing:0.1em; text-transform:uppercase; color:var(--green); }
+
+  /* ═══ generic 2-col para bloques ═══ */
+  .two-col { position:absolute; inset:0; display:grid; grid-template-columns:1fr 1fr; gap:70px; padding:96px 110px; align-items:center; }
+  .col-txt { display:flex; flex-direction:column; }
+
+  /* ═══ SLIDE 3 · ARRANQUE — decision card ═══ */
+  .decision-card { background:#fff; border-radius:24px; border:1.5px solid rgba(9,86,44,0.14); box-shadow:0 20px 60px rgba(9,40,24,0.12); padding:44px; }
+  .dc-head { display:flex; align-items:center; gap:16px; margin-bottom:28px; }
+  .dc-dot { width:14px;height:14px;border-radius:50%;background:var(--green);box-shadow:0 0 16px rgba(18,242,128,0.6); }
+  .dc-kicker { font-family:"Poppins",sans-serif; font-weight:700; font-size:22px; letter-spacing:0.14em; text-transform:uppercase; color:var(--dark-green); }
+  .dc-q { font-family:"Anta",sans-serif; font-size:38px; color:var(--near-black); line-height:1.2; margin-bottom:32px; }
+  .dc-opts { display:flex; flex-direction:column; gap:18px; }
+  .dc-opt { display:flex; align-items:center; gap:22px; border:2px solid rgba(9,86,44,0.18); border-radius:16px; padding:24px 28px; transition:.2s; }
+  .dc-opt.hot { border-color:var(--green); background:rgba(18,242,128,0.06); }
+  .dc-key { width:52px;height:52px;flex-shrink:0;border-radius:12px;background:rgba(9,86,44,0.1);display:flex;align-items:center;justify-content:center;font-family:"Anta",sans-serif;font-size:26px;color:var(--dark-green); }
+  .dc-opt.hot .dc-key { background:var(--green); color:var(--near-black); }
+  .dc-txt { font-family:"Poppins",sans-serif; font-size:27px; color:var(--near-black); font-weight:500; }
+
+  /* ═══ SLIDE 4 · ARQUITECTURAS — 3 cards + strip ═══ */
+  #s4 .wrap { position:absolute; inset:0; padding:80px 110px 84px; display:flex; flex-direction:column; }
+  #s4 .arch-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:30px; margin-top:38px; }
+  .arch { position:relative; overflow:hidden; background:#fff; border:1.5px solid rgba(9,86,44,0.12); border-radius:20px; padding:38px 34px; box-shadow:0 8px 30px rgba(9,40,24,0.07); display:flex; flex-direction:column; gap:18px; }
+  .arch-ico { width:66px;height:66px;border-radius:16px;background:linear-gradient(140deg,rgba(15,59,254,0.14),rgba(18,242,128,0.2));display:flex;align-items:center;justify-content:center; }
+  .arch-ico svg { width:34px;height:34px;fill:none;stroke:var(--dark-green);stroke-width:2;stroke-linecap:round;stroke-linejoin:round; }
+  .arch-name { font-family:"Anta",sans-serif; font-size:32px; color:var(--near-black); line-height:1.05; }
+  .arch-meta { font-family:"Tilt Neon",sans-serif; font-size:26px; color:var(--dark-green); line-height:1.15; }
+  .arch-desc { font-family:"Poppins",sans-serif; font-size:23px; color:rgba(21,23,22,0.6); line-height:1.45; }
+  .sec-strip { margin-top:34px; background:linear-gradient(135deg,#0e1a14,#0a120e); border-radius:18px; padding:30px 44px; display:flex; align-items:center; gap:26px; box-shadow:0 10px 34px rgba(9,40,24,0.16); }
+  .sec-strip svg { width:46px;height:46px;stroke:var(--green);fill:none;stroke-width:2;flex-shrink:0; }
+  .sec-strip .st-t { font-family:"Anta",sans-serif; font-size:30px; color:#fff; letter-spacing:0.02em; }
+  .sec-strip .st-d { font-family:"Poppins",sans-serif; font-size:26px; color:rgba(255,255,255,0.72); line-height:1.4; margin-top:4px; }
+  .sec-strip .st-d strong { color:var(--green); font-weight:600; }
+
+  /* ═══ SLIDE 5 · RADARES — 2 sensores ═══ */
+  #s5 .wrap { position:absolute; inset:0; padding:82px 110px; display:flex; flex-direction:column; }
+  #s5 .radar-grid { display:grid; grid-template-columns:1fr 1fr; gap:40px; margin-top:44px; flex:1; }
+  .radar { position:relative; overflow:hidden; background:var(--near-black); border:1.5px solid rgba(18,242,128,0.28); border-radius:24px; padding:46px 46px; display:flex; flex-direction:column; box-shadow:0 16px 50px rgba(9,86,44,0.2); }
+  .radar .glow { position:absolute; top:-80px; right:-80px; width:320px; height:320px; background:radial-gradient(circle, rgba(18,242,128,0.22) 0%, transparent 70%); border-radius:50%; }
+  .radar.blue { border-color:rgba(15,59,254,0.35); }
+  .radar.blue .glow { background:radial-gradient(circle, rgba(15,59,254,0.28) 0%, transparent 70%); }
+  .radar-ico { width:78px;height:78px;border-radius:18px;background:rgba(18,242,128,0.14);border:1.5px solid rgba(18,242,128,0.5);display:flex;align-items:center;justify-content:center;box-shadow:0 0 26px rgba(18,242,128,0.3); }
+  .radar.blue .radar-ico { background:rgba(15,59,254,0.16); border-color:rgba(15,59,254,0.5); box-shadow:0 0 26px rgba(15,59,254,0.35); }
+  .radar-ico svg { width:40px;height:40px;fill:none;stroke:var(--green);stroke-width:2;stroke-linecap:round;stroke-linejoin:round; }
+  .radar.blue .radar-ico svg { stroke:#7e97ff; }
+  .radar-name { font-family:"Anta",sans-serif; font-size:42px; color:#fff; margin-top:26px; line-height:1.05; }
+  .radar-sub { font-family:"Tilt Neon",sans-serif; font-size:28px; color:var(--green); margin-top:10px; }
+  .radar.blue .radar-sub { color:#7e97ff; }
+  .radar-desc { font-family:"Poppins",sans-serif; font-size:25px; color:rgba(255,255,255,0.68); line-height:1.5; margin-top:22px; }
+  .radar-tags { display:flex; flex-wrap:wrap; gap:12px; margin-top:auto; padding-top:28px; }
+  .rt { background:rgba(18,242,128,0.1); border:1px solid rgba(18,242,128,0.3); border-radius:30px; padding:9px 20px; font-family:"Poppins",sans-serif; font-size:21px; color:var(--green); font-weight:500; }
+  .radar.blue .rt { background:rgba(15,59,254,0.12); border-color:rgba(15,59,254,0.3); color:#9db2ff; }
+
+  /* ═══ SLIDE 6 · MARKETING — 3 casos ═══ */
+  #s6 .wrap { position:absolute; inset:0; padding:82px 110px; display:flex; flex-direction:column; }
+  #s6 .flow-tag { display:flex; gap:14px; align-items:center; margin-top:22px; }
+  #s6 .flow-tag span { font-family:"Poppins",sans-serif; font-weight:700; font-size:22px; letter-spacing:0.1em; text-transform:uppercase; color:var(--dark-green); }
+  #s6 .flow-tag .arw { color:rgba(9,86,44,0.4); font-size:24px; }
+  #s6 .case-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:32px; margin-top:40px; flex:1; }
+  .case { position:relative; overflow:hidden; background:#fff; border:1.5px solid rgba(9,86,44,0.12); border-radius:22px; padding:42px 38px; box-shadow:0 8px 30px rgba(9,40,24,0.07); display:flex; flex-direction:column; gap:20px; }
+  .case-ghost { position:absolute; top:16px; right:28px; font-family:"Anta",sans-serif; font-size:110px; line-height:1; color:rgba(9,86,44,0.06); }
+  .case-step { font-family:"Poppins",sans-serif; font-weight:700; font-size:20px; letter-spacing:0.12em; text-transform:uppercase; color:var(--blue); }
+  .case-name { font-family:"Anta",sans-serif; font-size:44px; color:var(--near-black); line-height:1; }
+  .case-desc { font-family:"Poppins",sans-serif; font-size:25px; color:rgba(21,23,22,0.62); line-height:1.5; }
+  .case-foot { margin-top:auto; padding-top:26px; border-top:1px solid rgba(9,86,44,0.12); display:flex; flex-wrap:wrap; gap:10px; }
+  .case-foot .ct { background:rgba(9,86,44,0.08); border:1px solid rgba(9,86,44,0.2); border-radius:30px; padding:7px 18px; font-family:"Poppins",sans-serif; font-size:20px; color:var(--dark-green); font-weight:500; }
+
+  /* ═══ SLIDE 7 · CREADOR — hub → 3 salidas ═══ */
+  #s7 .wrap { position:absolute; inset:0; padding:82px 110px; display:flex; flex-direction:column; }
+  #s7 .hub-row { display:grid; grid-template-columns:1fr 90px 1.15fr; gap:0; margin-top:40px; flex:1; align-items:center; }
+  .hub { position:relative; overflow:hidden; background:linear-gradient(160deg,#0e2c1c,#071410); border:1.5px solid rgba(18,242,128,0.45); border-radius:24px; padding:52px 46px; box-shadow:0 20px 60px rgba(18,242,128,0.18); height:100%; display:flex; flex-direction:column; justify-content:center; }
+  .hub .glow { position:absolute; bottom:-90px; left:-60px; width:320px; height:320px; background:radial-gradient(circle, rgba(18,242,128,0.25) 0%, transparent 70%); border-radius:50%; }
+  .hub-kicker { font-family:"Poppins",sans-serif; font-weight:700; font-size:22px; letter-spacing:0.14em; text-transform:uppercase; color:var(--green); margin-bottom:18px; }
+  .hub-name { font-family:"Anta",sans-serif; font-size:52px; color:#fff; line-height:1.05; }
+  .hub-desc { font-family:"Poppins",sans-serif; font-size:25px; color:rgba(255,255,255,0.72); line-height:1.5; margin-top:20px; }
+  .hub-vote { display:inline-flex; align-self:flex-start; align-items:center; gap:10px; margin-top:26px; background:rgba(18,242,128,0.14); border:1.5px solid var(--green); border-radius:40px; padding:10px 22px; font-family:"Poppins",sans-serif; font-weight:600; font-size:22px; color:var(--green); }
+  .arrow-mid { display:flex; align-items:center; justify-content:center; }
+  .arrow-mid svg { width:56px;height:56px;stroke:var(--green);fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round; }
+  .outs { display:flex; flex-direction:column; gap:22px; }
+  .out { display:flex; align-items:center; gap:26px; background:#fff; border:1.5px solid rgba(9,86,44,0.14); border-radius:18px; padding:28px 32px; box-shadow:0 8px 26px rgba(9,40,24,0.07); }
+  .out-ico { width:66px;height:66px;flex-shrink:0;border-radius:15px;background:linear-gradient(140deg,rgba(15,59,254,0.12),rgba(18,242,128,0.2));display:flex;align-items:center;justify-content:center; }
+  .out-ico svg { width:34px;height:34px;fill:none;stroke:var(--dark-green);stroke-width:2;stroke-linecap:round;stroke-linejoin:round; }
+  .out-name { font-family:"Anta",sans-serif; font-size:32px; color:var(--near-black); line-height:1.1; }
+  .out-desc { font-family:"Poppins",sans-serif; font-size:22px; color:rgba(21,23,22,0.55); line-height:1.35; margin-top:4px; }
+
+  /* ═══ SLIDE 8 · CIERRE + REVEAL ═══ */
+  #s8 .scrim { position:absolute; inset:0; background:radial-gradient(78% 96% at 50% 44%, rgba(6,14,10,0.5), rgba(4,10,7,0.9)); }
+  #s8 .wrap { position:absolute; inset:0; padding:70px 110px 62px; display:flex; flex-direction:column; z-index:5; }
+  /* pasos previos (compactos) */
+  #s8 .pre-steps { display:flex; align-items:stretch; gap:18px; margin-top:30px; }
+  #s8 .ps { flex:1; display:flex; align-items:center; gap:18px; background:rgba(255,255,255,0.05); border:1.5px solid rgba(255,255,255,0.13); border-radius:16px; padding:22px 28px; backdrop-filter:blur(6px); }
+  #s8 .ps-n { font-family:"Anta",sans-serif; font-size:32px; color:rgba(18,242,128,0.75); line-height:1; flex-shrink:0; }
+  #s8 .ps-txt { font-family:"Poppins",sans-serif; font-size:23px; color:rgba(255,255,255,0.8); line-height:1.35; }
+  #s8 .ps-txt b { color:#fff; font-weight:700; }
+  #s8 .ps-arrow { display:flex; align-items:center; color:rgba(18,242,128,0.55); font-size:32px; }
+  /* el reveal — remate final */
+  #s8 .reveal { position:relative; overflow:hidden; margin-top:26px; flex:1; border-radius:26px; border:1.5px solid rgba(18,242,128,0.42); background:linear-gradient(160deg, rgba(14,44,28,0.92), rgba(7,16,12,0.94)); box-shadow:0 24px 70px rgba(18,242,128,0.18); padding:42px 54px; display:flex; flex-direction:column; }
+  #s8 .reveal-glow { position:absolute; top:-140px; left:50%; transform:translateX(-50%); width:640px; height:360px; background:radial-gradient(circle, rgba(18,242,128,0.3) 0%, transparent 70%); }
+  #s8 .reveal-badge { position:relative; align-self:flex-start; display:inline-flex; align-items:center; gap:10px; background:rgba(18,242,128,0.14); border:1.5px solid var(--green); border-radius:40px; padding:8px 20px; font-family:"Poppins",sans-serif; font-weight:700; font-size:19px; letter-spacing:0.12em; text-transform:uppercase; color:var(--green); }
+  #s8 .reveal-title { position:relative; font-family:"Anta",sans-serif; font-size:52px; color:#fff; line-height:1.06; margin-top:18px; }
+  #s8 .reveal-title .g { color:var(--green); }
+  #s8 .reveal-sub { position:relative; font-family:"Tilt Neon",sans-serif; font-size:29px; color:rgba(255,255,255,0.7); margin-top:12px; }
+  #s8 .reveal-flow { position:relative; display:grid; grid-template-columns:1fr 56px 1fr 56px 1fr; align-items:center; margin-top:auto; padding-top:30px; }
+  #s8 .rf { display:flex; flex-direction:column; gap:12px; }
+  #s8 .rf-ico { width:62px; height:62px; border-radius:15px; background:rgba(18,242,128,0.14); border:1.5px solid rgba(18,242,128,0.42); display:flex; align-items:center; justify-content:center; box-shadow:0 0 22px rgba(18,242,128,0.25); }
+  #s8 .rf-ico svg { width:32px; height:32px; fill:none; stroke:var(--green); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  #s8 .rf-t { font-family:"Anta",sans-serif; font-size:27px; color:#fff; line-height:1.1; }
+  #s8 .rf-d { font-family:"Poppins",sans-serif; font-size:22px; color:rgba(255,255,255,0.62); line-height:1.4; }
+  #s8 .rf-arrow { display:flex; align-items:center; justify-content:center; }
+  #s8 .rf-arrow svg { width:42px; height:42px; stroke:var(--green); fill:none; stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; }
+  #s8 .final-line { text-align:center; margin-top:24px; font-family:"Tilt Neon",sans-serif; font-size:32px; color:rgba(255,255,255,0.82); line-height:1.25; }
+  #s8 .final-line .g { color:var(--green); }
+</style>
+</head>
+<body>
+<deck-stage width="1920" height="1080">
+
+  <!-- ══ 1 · PORTADA ══ -->
+  <section data-label="01 Portada" id="s1">
+    <div class="bg bg-hero"></div>
+    <div class="scrim"></div>
+    <img class="logo-stamp" src="_plantilla/assets/logo-white.png" alt="COLMEN IA">
+    <div class="cover-text">
+      <div class="eyebrow">COLMEN IA · CHARLA EJECUTIVA · 26 AGO</div>
+      <h1>MISIÓN <span class="g">IA</span></h1>
+      <div class="line"></div>
+      <div class="hook">"Hoy no vienes a escuchar.<br>Vienes a decidir."</div>
+      <div class="who">Gerentes generales · Grupo ACESCO</div>
+    </div>
+    <div class="wordmark on-dark">COLMEN IA</div>
+  </section>
+
+  <!-- ══ 2 · EL RECORRIDO ══ -->
+  <section data-label="02 El recorrido" id="s2">
+    <div class="bg bg-light"></div>
+    <img class="logo-stamp" src="_plantilla/assets/logo-horizontal.png" alt="COLMEN IA">
+    <div class="layout">
+      <div class="block-head">
+        <div style="display:flex; align-items:center; gap:0;">
+          <div class="h-title">El <span class="g">recorrido</span> de hoy</div>
+          <div class="time-pill"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>~2 horas</div>
+        </div>
+        <div class="lead" style="margin-top:14px;">Teoría → ejercicio → teoría → ejercicio. El hilo es un <strong>juego de decisiones</strong>.</div>
+      </div>
+      <div class="grid">
+        <div class="rc">
+          <div class="rc-bar"></div>
+          <div class="rc-top"><div class="rc-num">0</div><div class="rc-time">~10 min</div></div>
+          <div class="rc-title">Arranque</div>
+          <div class="rc-desc">Reglas del juego + una decisión de calentamiento para romper el hielo.</div>
+          <div class="rc-foot">Momento</div>
+        </div>
+        <div class="rc">
+          <div class="rc-bar"></div>
+          <div class="rc-top"><div class="rc-num">1</div><div class="rc-time">~25 min</div></div>
+          <div class="rc-title">IA, agentes y seguridad</div>
+          <div class="rc-desc">Qué es la IA, arquitecturas agénticas y ciberseguridad. Cero técnico.</div>
+          <div class="rc-foot">Teoría</div>
+        </div>
+        <div class="rc ex">
+          <div class="rc-bar"></div>
+          <div class="rc-badge">Se juega</div>
+          <div class="rc-top"><div class="rc-num">2</div><div class="rc-time">~30 min</div></div>
+          <div class="rc-title">Los radares</div>
+          <div class="rc-desc">La IA que vigila el mercado: precios y competencia/sustitutos.</div>
+          <div class="rc-foot">Ejercicio</div>
+        </div>
+        <div class="rc">
+          <div class="rc-bar"></div>
+          <div class="rc-top"><div class="rc-num">3</div><div class="rc-time">~15 min</div></div>
+          <div class="rc-title">Marketing y ventas con IA</div>
+          <div class="rc-desc">Tres casos de uso: ser visible, producir y vender con IA.</div>
+          <div class="rc-foot">Teoría</div>
+        </div>
+        <div class="rc ex">
+          <div class="rc-bar"></div>
+          <div class="rc-badge">Se juega</div>
+          <div class="rc-top"><div class="rc-num">4</div><div class="rc-time">~20 min</div></div>
+          <div class="rc-title">Creador de contenido</div>
+          <div class="rc-desc">La sala vota y la IA lo crea en vivo, en la voz de ACESCO.</div>
+          <div class="rc-foot">Ejercicio</div>
+        </div>
+        <div class="rc">
+          <div class="rc-bar"></div>
+          <div class="rc-top"><div class="rc-num">5</div><div class="rc-time">~20 min</div></div>
+          <div class="rc-title">Cierre y desafío</div>
+          <div class="rc-desc">Inversión y adopción, reveal de arquetipos y un reto competitivo.</div>
+          <div class="rc-foot">Momento</div>
+        </div>
+      </div>
+    </div>
+    <div class="wordmark">COLMEN IA</div>
+  </section>
+
+  <!-- ══ 3 · ARRANQUE ══ -->
+  <section data-label="03 Arranque" id="s3">
+    <div class="bg bg-light"></div>
+    <img class="logo-stamp" src="_plantilla/assets/logo-horizontal.png" alt="COLMEN IA">
+    <div class="two-col">
+      <div class="col-txt">
+        <div class="eyebrow-chip"><span class="dot"></span>Bloque 0 · Arranque · ~10 min</div>
+        <div class="h-title" style="margin-top:24px;">Las reglas<br>del <span class="g">juego</span></div>
+        <div class="lead" style="margin-top:28px;">Hoy no es una conferencia: es un <strong>juego de decisiones</strong>. Cada gerente elige, y esas elecciones van revelando su forma de decidir con IA.</div>
+        <div class="chip-row" style="margin-top:34px;">
+          <div class="chip">Reglas claras</div>
+          <div class="chip">Decisión de calentamiento</div>
+          <div class="chip blue">Rompe el hielo</div>
+        </div>
+      </div>
+      <div class="decision-card">
+        <div class="dc-head"><span class="dc-dot"></span><span class="dc-kicker">Decisión de calentamiento</span></div>
+        <div class="dc-q">Ante una oportunidad nueva, ¿qué haces primero?</div>
+        <div class="dc-opts">
+          <div class="dc-opt hot"><div class="dc-key">A</div><div class="dc-txt">Reúno los datos y decido con evidencia</div></div>
+          <div class="dc-opt"><div class="dc-key">B</div><div class="dc-txt">Confío en mi instinto y avanzo rápido</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="wordmark">COLMEN IA</div>
+  </section>
+
+  <!-- ══ 4 · TEORÍA 1 ══ -->
+  <section data-label="04 IA, arquitecturas y seguridad" id="s4">
+    <div class="bg bg-light"></div>
+    <img class="logo-stamp" src="_plantilla/assets/logo-horizontal.png" alt="COLMEN IA">
+    <div class="wrap">
+      <div class="block-head">
+        <div style="display:flex; align-items:center;">
+          <div class="h-title">IA, <span class="g">arquitecturas agénticas</span> y seguridad</div>
+          <div class="time-pill"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>~25 min</div>
+        </div>
+        <div class="lead" style="margin-top:14px;">Qué es la IA y qué es un agente — sin tecnicismos. Tres formas de organizar agentes y para qué sirve cada una.</div>
+      </div>
+      <div class="arch-grid">
+        <div class="arch">
+          <div class="arch-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></div>
+          <div class="arch-name">Monolítico</div>
+          <div class="arch-meta">El especialista</div>
+          <div class="arch-desc">Un agente que hace una tarea, solo y bien. La base de todo.</div>
+        </div>
+        <div class="arch">
+          <div class="arch-ico"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></div>
+          <div class="arch-name">Creador–Evaluador</div>
+          <div class="arch-meta">El redactor y su editor</div>
+          <div class="arch-desc">Uno crea, otro revisa y corrige hasta que queda impecable.</div>
+        </div>
+        <div class="arch">
+          <div class="arch-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M12 7.5v4M12 11.5l-6 5M12 11.5l6 5"/></svg></div>
+          <div class="arch-name">Jerárquico</div>
+          <div class="arch-meta">El gerente que coordina</div>
+          <div class="arch-desc">Un agente dirige a un equipo de agentes para tareas grandes.</div>
+        </div>
+      </div>
+      <div class="sec-strip">
+        <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <div>
+          <div class="st-t">Ciberseguridad</div>
+          <div class="st-d">Usar la IA sin que se salga la información: <strong>Zero Data Retention</strong>, qué sale y qué no. Deja tranquilo a TI.</div>
+        </div>
+      </div>
+    </div>
+    <div class="wordmark">COLMEN IA</div>
+  </section>
+
+  <!-- ══ 5 · EJERCICIO 1 · RADARES ══ -->
+  <section data-label="05 Ejercicio 1 · Radares" id="s5">
+    <div class="bg bg-light"></div>
+    <img class="logo-stamp" src="_plantilla/assets/logo-horizontal.png" alt="COLMEN IA">
+    <div class="wrap">
+      <div class="block-head">
+        <div style="display:flex; align-items:center;">
+          <div class="eyebrow-chip"><span class="dot"></span>Ejercicio 1 · Se juega</div>
+          <div class="time-pill" style="margin-left:18px;"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>~30 min</div>
+        </div>
+        <div class="h-title" style="margin-top:20px;">Los <span class="g">radares</span>: la IA que vigila</div>
+      </div>
+      <div class="radar-grid">
+        <div class="radar">
+          <div class="glow"></div>
+          <div class="radar-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l7-4"/></svg></div>
+          <div class="radar-name">Radar de precios</div>
+          <div class="radar-sub">Los 6 mercados que mueven el margen</div>
+          <div class="radar-desc">La IA sigue el comportamiento de cada mercado y arma un informe con su nota.</div>
+          <div class="radar-tags">
+            <span class="rt">Acero</span><span class="rt">Zinc</span><span class="rt">Aluminio</span>
+            <span class="rt">Flete</span><span class="rt">Dólar</span><span class="rt">Arancel</span>
+          </div>
+        </div>
+        <div class="radar blue">
+          <div class="glow"></div>
+          <div class="radar-ico"><svg viewBox="0 0 24 24"><path d="M2 12h4l3 8 4-16 3 8h6"/></svg></div>
+          <div class="radar-name">Radar de competencia</div>
+          <div class="radar-sub">Competidores y sustitutos</div>
+          <div class="radar-desc">Aduana y participación por país, más el punto ciego de los productos sustitutos.</div>
+          <div class="radar-tags">
+            <span class="rt">Aduana por país</span><span class="rt">Participación</span><span class="rt">Sustitutos</span><span class="rt">Contexto</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="wordmark">COLMEN IA</div>
+  </section>
+
+  <!-- ══ 6 · TEORÍA 2 · MARKETING ══ -->
+  <section data-label="06 Marketing y ventas con IA" id="s6">
+    <div class="bg bg-light"></div>
+    <img class="logo-stamp" src="_plantilla/assets/logo-horizontal.png" alt="COLMEN IA">
+    <div class="wrap">
+      <div class="block-head">
+        <div style="display:flex; align-items:center;">
+          <div class="h-title">Marketing y ventas <span class="g">con IA</span></div>
+          <div class="time-pill"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>~15 min</div>
+        </div>
+        <div class="flow-tag"><span>Visible</span><span class="arw">→</span><span>Producir</span><span class="arw">→</span><span>Vender</span></div>
+      </div>
+      <div class="case-grid">
+        <div class="case">
+          <div class="case-ghost">01</div>
+          <div class="case-step">Ser visible</div>
+          <div class="case-name">GEO</div>
+          <div class="case-desc">Que las IA te recomienden: "¿quién vende cubiertas de acero en Colombia?" → que salga ACESCO.</div>
+          <div class="case-foot"><span class="ct">ChatGPT</span><span class="ct">Gemini</span><span class="ct">Perplexity</span></div>
+        </div>
+        <div class="case">
+          <div class="case-ghost">02</div>
+          <div class="case-step">Producir</div>
+          <div class="case-name">Creadores</div>
+          <div class="case-desc">IA que produce en la voz de la marca: posts, blogs, video. Se ve a fondo en el ejercicio.</div>
+          <div class="case-foot"><span class="ct">Posts</span><span class="ct">Blogs</span><span class="ct">Video</span></div>
+        </div>
+        <div class="case">
+          <div class="case-ghost">03</div>
+          <div class="case-step">Vender</div>
+          <div class="case-name">Prospección</div>
+          <div class="case-desc">IA que busca clientes y avisa de oportunidades y licitaciones con intención de compra.</div>
+          <div class="case-foot"><span class="ct">Licitaciones</span><span class="ct">Señales de compra</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="wordmark">COLMEN IA</div>
+  </section>
+
+  <!-- ══ 7 · EJERCICIO 2 · CREADOR ══ -->
+  <section data-label="07 Ejercicio 2 · Creador de contenido" id="s7">
+    <div class="bg bg-light"></div>
+    <img class="logo-stamp" src="_plantilla/assets/logo-horizontal.png" alt="COLMEN IA">
+    <div class="wrap">
+      <div class="block-head">
+        <div style="display:flex; align-items:center;">
+          <div class="eyebrow-chip"><span class="dot"></span>Ejercicio 2 · Se juega</div>
+          <div class="time-pill" style="margin-left:18px;"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>~20 min</div>
+        </div>
+        <div class="h-title" style="margin-top:20px;">Creador de contenido <span class="g">en vivo</span></div>
+      </div>
+      <div class="hub-row">
+        <div class="hub">
+          <div class="glow"></div>
+          <div class="hub-kicker">El agente creador</div>
+          <div class="hub-name">En la voz<br>de ACESCO</div>
+          <div class="hub-desc">La sala vota 1 de 3 y la IA lo crea en el momento, listo para mandar a clientes existentes.</div>
+          <div class="hub-vote"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>La sala vota</div>
+        </div>
+        <div class="arrow-mid"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+        <div class="outs">
+          <div class="out">
+            <div class="out-ico"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="3"/><path d="M7 9v7M7 6.5v.01M11 16v-4M15 16v-2.5a2 2 0 0 0-4 0"/></svg></div>
+            <div><div class="out-name">Post de LinkedIn</div><div class="out-desc">Con imagen, listo para publicar.</div></div>
+          </div>
+          <div class="out">
+            <div class="out-ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+            <div><div class="out-name">Presentación comercial</div><div class="out-desc">Un deck de venta armado al momento.</div></div>
+          </div>
+          <div class="out">
+            <div class="out-ico"><svg viewBox="0 0 24 24"><path d="M4 4h10l6 6v10a0 0 0 0 1 0 0H4z"/><path d="M14 4v6h6M8 14h8M8 18h5"/></svg></div>
+            <div><div class="out-name">Brochure de producto nuevo</div><div class="out-desc">Para clientes existentes.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="wordmark">COLMEN IA</div>
+  </section>
+
+  <!-- ══ 8 · CIERRE · EL REVEAL ══ -->
+  <section data-label="08 Cierre · El reveal" id="s8">
+    <div class="bg bg-hero"></div>
+    <div class="scrim"></div>
+    <img class="logo-stamp" src="_plantilla/assets/logo-white.png" alt="COLMEN IA">
+    <div class="wrap">
+      <div class="block-head">
+        <div style="display:flex; align-items:center;">
+          <div class="h-title" style="color:#fff;">Cierre y <span style="color:var(--green);">desafío</span></div>
+          <div class="time-pill" style="background:rgba(18,242,128,0.12); border-color:rgba(18,242,128,0.4); color:var(--green);"><svg viewBox="0 0 24 24" style="stroke:var(--green);"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>~20 min</div>
+        </div>
+      </div>
+
+      <!-- pasos previos -->
+      <div class="pre-steps">
+        <div class="ps">
+          <div class="ps-n">01</div>
+          <div class="ps-txt"><b>Inversión y adopción</b> — comprar · adoptar · construir · ROI · regla 10·20·70</div>
+        </div>
+        <div class="ps-arrow">→</div>
+        <div class="ps">
+          <div class="ps-n">02</div>
+          <div class="ps-txt"><b>Desafío competitivo</b> — ronda de preguntas, todos compiten · ganador y premio</div>
+        </div>
+      </div>
+
+      <!-- el reveal · remate final -->
+      <div class="reveal">
+        <div class="reveal-glow"></div>
+        <div class="reveal-badge"><span class="dot" style="width:9px;height:9px;border-radius:50%;background:var(--green);"></span>El reveal · Juego 1</div>
+        <div class="reveal-title">¿Qué <span class="g">tomador de decisiones con IA</span> eres?</div>
+        <div class="reveal-sub">Cada gerente descubre su arquetipo decisor — y su ruta para crecer con IA.</div>
+        <div class="reveal-flow">
+          <div class="rf">
+            <div class="rf-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 12 0v1"/><path d="M17 11l2 2 4-4"/></svg></div>
+            <div class="rf-t">Tu arquetipo</div>
+            <div class="rf-d">El test revela tu forma de decidir con IA.</div>
+          </div>
+          <div class="rf-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+          <div class="rf">
+            <div class="rf-ico"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+            <div class="rf-t">Aprende estas habilidades</div>
+            <div class="rf-d">Las capacidades de IA que potencian tu perfil.</div>
+          </div>
+          <div class="rf-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+          <div class="rf">
+            <div class="rf-ico"><svg viewBox="0 0 24 24"><path d="M23 6l-9.5 9.5-5-5L1 18"/><path d="M17 6h6v6"/></svg></div>
+            <div class="rf-t">Desempéñate así</div>
+            <div class="rf-d">Cómo aplicarlas en tu rol desde ya.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="final-line">"La IA no define el destino — las <span class="g">decisiones</span> que tomamos con ella, sí."</div>
+    </div>
+    <div class="wordmark on-dark">COLMEN IA</div>
+  </section>
+
+</deck-stage>
+</body>
+</html>
